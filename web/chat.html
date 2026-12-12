@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>말모이 · 챗봇 대화</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/common.js"></script><script defer src="/chat.js"></script></head>
+<body><header id="header"></header>
+<main class="wrap chatpage">
+<div class="heading row between"><div><h1>챗봇 대화</h1><p>여러 채팅방에서 찾은 답변으로 이야기를 이어 가세요.</p></div><button id="teach" class="primary" data-icon="plus">답변 가르치기</button></div>
+<div class="chatgrid">
+<aside class="panel controls">
+<h2 data-icon="gear">대화 설정</h2>
+<section class="scope">
+<div class="row between"><strong>데이터셋</strong><button id="pickRooms" class="link" data-icon="gear">선택 변경</button></div>
+<button id="dataset" class="scopeButton wide" aria-haspopup="dialog"><span class="scopeInfo"><b id="selectionName"></b><small id="selectionInfo"></small></span><span aria-hidden="true">›</span></button>
+</section>
+<label>챗봇 모드<select id="mode"><option value="all">전체 학습</option><option value="person">개인 모방</option><option value="group">단체 채팅방</option></select></label>
+<label id="person" hidden>응답 참여자<select id="speaker"></select></label>
+<small id="speakerRooms" hidden></small>
+<p id="desc" class="muted"></p>
+<details><summary data-icon="gear">응답 세부 설정</summary><div id="options"></div>
+<label>검색에 실패하면<select id="fallback"><option value="teach">추가 학습 요청</option><option value="unknown">모르는 말로 안내</option><option value="explain">다시 설명 요청</option><option value="safe">일반 응답</option><option value="silent">응답하지 않음</option></select></label>
+<label>답변 개인정보<select id="privacy"></select></label>
+<label class="check"><input id="swear" type="checkbox" checked>비속어 허용</label></details>
+<label class="check debugcheck"><input type="checkbox" id="debug">검색 디버그</label>
+<div id="trace" hidden>
+<p class="muted">원본 출처와 검색 후보에 개인정보가 노출될 수 있습니다.</p>
+<details><summary>검색 가중치</summary><div id="weights"></div><button id="defaultWeights" class="wide">기본값 복원</button></details>
+<button id="rerun" class="wide" disabled data-icon="reset">마지막 입력 다시 평가</button>
+<div id="debugResult"></div>
+</div>
+</aside>
+<section class="panel messenger">
+<div class="row between chathead"><div class="row"><span class="avatar"><img src="/logo.svg" alt=""></span><div><h3 id="chatname">말모이</h3><small id="status"></small></div></div><button class="small" id="clear" data-icon="reset">대화 초기화</button></div>
+<div id="messages" role="log" aria-live="polite"></div>
+<div class="composer"><div class="row"><textarea id="input" maxlength="1000" rows="1" aria-label="메시지" placeholder="메시지를 입력하세요"></textarea><button class="primary" id="send" data-icon="send" aria-label="전송"></button></div><small>Enter 전송 · Shift + Enter 줄바꿈 · 대화는 자동 학습되지 않아요.</small></div>
+</section>
+</div></main></body></html>

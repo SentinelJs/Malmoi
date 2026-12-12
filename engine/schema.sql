@@ -1,0 +1,30 @@
+CREATE TABLE datasets(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('private','group')),created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE participants(dataset INTEGER REFERENCES datasets ON DELETE CASCADE,speaker TEXT,total INTEGER DEFAULT 0, PRIMARY KEY(dataset,speaker));
+CREATE TABLE imports(id INTEGER PRIMARY KEY, dataset INTEGER REFERENCES datasets ON DELETE CASCADE, filename TEXT,codec TEXT,config TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX imp_room ON imports(dataset);
+CREATE TABLE sessions(id INTEGER PRIMARY KEY,dataset INTEGER REFERENCES datasets ON DELETE CASCADE,started TEXT,ended TEXT);
+CREATE INDEX session_room ON sessions(dataset);
+CREATE TABLE turns(id INTEGER PRIMARY KEY,session INTEGER REFERENCES sessions ON DELETE CASCADE,speaker TEXT,text TEXT,norm TEXT,started TEXT,ended TEXT);
+CREATE INDEX turn_session ON turns(session);
+CREATE TABLE messages(id INTEGER PRIMARY KEY,dataset INTEGER REFERENCES datasets ON DELETE CASCADE,batch INTEGER REFERENCES imports ON DELETE CASCADE,line INTEGER,stamp TEXT,speaker TEXT,raw TEXT,text TEXT,norm TEXT,reason TEXT,turn INTEGER REFERENCES turns ON DELETE SET NULL,signature TEXT,UNIQUE(dataset,signature));
+CREATE INDEX message_turn ON messages(turn);
+CREATE INDEX message_batch ON messages(batch);
+CREATE TABLE talksets(id INTEGER PRIMARY KEY AUTOINCREMENT,dataset INTEGER REFERENCES datasets ON DELETE CASCADE,kind TEXT,q TEXT,qn TEXT,a TEXT,an TEXT,qs TEXT,ans TEXT,context TEXT,delay INTEGER,session INTEGER REFERENCES sessions ON DELETE SET NULL,confidence REAL,freq INTEGER DEFAULT 1,quality REAL,source INTEGER REFERENCES messages ON DELETE SET NULL,stamp TEXT,enabled INTEGER DEFAULT 1,origin TEXT,UNIQUE(dataset,qn,an,qs,ans));
+CREATE INDEX exact_search ON talksets(dataset,qn,enabled,ans);
+CREATE INDEX talk_source ON talksets(source);
+CREATE INDEX talk_session ON talksets(session);
+CREATE TABLE relationships(id INTEGER PRIMARY KEY,talk INTEGER REFERENCES talksets ON DELETE CASCADE,qturn INTEGER REFERENCES turns ON DELETE CASCADE,aturn INTEGER REFERENCES turns ON DELETE CASCADE,confidence REAL,context TEXT,UNIQUE(qturn,aturn));
+CREATE INDEX rel_talk ON relationships(talk);
+CREATE INDEX rel_answer ON relationships(aturn);
+CREATE TABLE corpus_size(dataset INTEGER PRIMARY KEY REFERENCES datasets ON DELETE CASCADE,total INTEGER NOT NULL);
+CREATE TRIGGER count_new AFTER INSERT ON talksets BEGIN
+ INSERT INTO corpus_size VALUES(NEW.dataset,1) ON CONFLICT(dataset) DO UPDATE SET total=total+1;
+END;
+CREATE TRIGGER count_old AFTER DELETE ON talksets BEGIN
+ UPDATE corpus_size SET total=total-1 WHERE dataset=OLD.dataset;
+END;
+CREATE TABLE search_index(dataset INTEGER REFERENCES datasets ON DELETE CASCADE,term TEXT,talk INTEGER REFERENCES talksets ON DELETE CASCADE,PRIMARY KEY(dataset,term,talk)) WITHOUT ROWID;
+CREATE INDEX by_talk ON search_index(talk);
+CREATE TABLE feedback(id INTEGER PRIMARY KEY,talk INTEGER REFERENCES talksets ON DELETE CASCADE,rating INTEGER,created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX feedback_talk ON feedback(talk);
+CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT);

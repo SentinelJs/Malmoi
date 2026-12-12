@@ -1,0 +1,52 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>말모이 · 데이터 전처리</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/common.js"></script><script defer src="/data.js"></script></head>
+<body><header id="header"></header>
+<main class="wrap">
+<div class="heading row between"><div><h1>데이터 전처리</h1><p>카카오톡 대화에서 질문과 답변을 찾아 챗봇의 대화 자료를 만들어요.</p></div>
+<a href="/chat" class="btn primary" id="toChat" data-icon="chat">대화 시작하기</a></div>
+<div class="layout">
+<section class="panel">
+<div class="row between"><h2 data-icon="upload">대화 가져오기</h2><span class="subtle">TXT · 여러 파일 선택 가능</span></div>
+<input type="file" accept=".txt,text/plain" multiple id="files" hidden>
+<div id="drop">
+<svg class="drawing" viewBox="0 0 176 108" aria-hidden="true">
+<ellipse cx="86" cy="97" rx="60" ry="5" fill="#e7e3fc"/>
+<g stroke="#453193" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#af9afb" d="M33 40q0-6 7-6h26l11 11h56q7 0 7 7v37H33z"/>
+<g transform="rotate(8 94 54)"><path fill="white" d="M67 11h47l15 15v53H67Z"/><path d="M114 11v16h15" fill="#dfd8ff"/><path d="M78 32h23m-23 10h37m-37 10h30" stroke="#afa3e7" stroke-width="4"/></g>
+<path fill="#8065fc" d="M26 55q-1-6 5-6h92q5 0 7 6l9 34q1 6-6 6H44q-7 0-8-6z"/>
+<path d="M70 65v6m20-6v6m-14 6q5 5 10 0" stroke="white" stroke-width="4"/>
+<path fill="#ffdb67" d="M114 39a13 13 0 0 1 13-13h16a13 13 0 0 1 0 26h-9l-9 8v-9q-11-2-11-12z"/>
+<path d="M126 39h.1m9 0h.1m9 0h.1" stroke-width="4"/>
+<path d="m32 8 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffdb67"/>
+<path d="M154 65v12m-6-6h12M9 47h8m-4-4v8" stroke="#9075f8"/>
+</g></svg>
+<h3>카카오톡 TXT 파일을 여기에 놓으세요</h3>
+<p>또는 기기에서 대화 내역을 선택하세요.</p>
+<button class="primary" data-icon="plus" id="choose">파일 선택</button>
+</div>
+<div class="sample row"><span data-icon="star">처음이신가요?</span><button id="demo1" class="link">개인톡 예제</button><button id="demo2" class="link">단체방 예제</button></div>
+<div id="queue"></div>
+<div id="progress" hidden></div>
+<section id="analysis" hidden></section>
+<div class="fields basic">
+<label>채팅방 유형<select id="kind"><option value="auto">자동 감지</option><option value="private">1:1 개인톡</option><option value="group">단체 채팅방</option></select></label>
+<label>저장 위치<select id="target"></select></label>
+</div>
+<label id="roomTitle" hidden>새 데이터셋 이름<input id="name" maxlength="120" placeholder="채팅방 이름 사용"></label>
+<details id="advanced"><summary data-icon="gear">고급 전처리 설정</summary><div id="settings" class="fields"></div><div id="participants"></div></details>
+<p class="muted note" data-icon="lock">이 기기에서만 처리합니다. 원문은 마스킹 전 상태로 로컬 DB에 보관됩니다.</p>
+<div class="row"><button id="again" disabled data-icon="reset">다시 분석</button><button id="save" class="primary grow" disabled data-icon="data">전처리 및 저장</button></div>
+</section>
+<aside class="panel">
+<div class="row between"><h2 data-icon="data">내 데이터셋 <span id="count" class="badge"></span></h2><button class="small" id="create" data-icon="plus">새로 만들기</button></div>
+<div id="rooms"></div>
+<div id="manage"></div>
+<div class="row tools"><button id="restore" data-icon="upload" class="grow">백업 불러오기</button><button id="sqlite" data-icon="down" class="grow">전체 DB 저장</button></div>
+<input type="file" id="backupFile" hidden>
+</aside></div>
+<section class="panel review" id="review">
+<div class="row between wraprow"><h2 data-icon="search">질문·답변 검토 <span class="badge" id="pairCount"></span></h2><button id="teach" data-icon="plus">답변 가르치기</button></div>
+<div class="row filters"><input id="query" type="search" placeholder="질문, 답변, 발신자 검색" aria-label="검색"><select id="conf" aria-label="신뢰도 필터"><option value="1">모든 신뢰도</option><option value="0.8">80% 이하</option><option value="0.65">65% 이하</option><option value="0.5">50% 이하</option></select></div>
+<div id="result"></div><div id="pager" class="row"></div>
+</section>
+</main></body></html>

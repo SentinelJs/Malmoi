@@ -1,0 +1,23 @@
+# Local conversations, database and backups
+/data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.mm
+*.txt
+!/samples/direct.txt
+!/samples/group.txt
+!/samples/eval_group.txt
+/backup_before_*/
+*.zip
+.env
+.env.*
+# Python and editor output
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
